@@ -6,7 +6,7 @@
 # scriptet (eller Ctrl+Shift+O) og klik direkte på fx "Opgave 2.3".
 
 
-# Opsætning
+# Opsætning 
 
 ## Pakker ----
 # Pakker samles i toppen, så scriptet kan køres fra en ren session.
@@ -49,7 +49,7 @@ til_tal <- function(x) {
 }
 
 
-# Opgave 1.1 - Find data
+# Opgave 1.1 - Find data 
 
 ## 1.1a Find de to huse ----
 subset(boligsiden, postnr == "8230" & vejnr == "106")   # Tousvej 106, Åbyhøj
@@ -107,12 +107,20 @@ sum(duplicated(boligsiden[, c("vej","vejnr","postnr")]) & !is.na(boligsiden$vej)
 summary(as.numeric(boligsiden$størrelse)[mangler_adresse])
 summary(as.numeric(boligsiden$størrelse)[!mangler_adresse])
 
+# Samme sammenligning for pris og kvmpris (median). Er boligerne uden
+# adresse dyrere eller billigere end resten?
+median(til_tal(boligsiden_raw$pris)[mangler_adresse],    na.rm = TRUE)
+median(til_tal(boligsiden_raw$pris)[!mangler_adresse],   na.rm = TRUE)
+median(til_tal(boligsiden_raw$kvmpris)[mangler_adresse],  na.rm = TRUE)
+median(til_tal(boligsiden_raw$kvmpris)[!mangler_adresse], na.rm = TRUE)
+
 ## 1.3f Hvad betyder NA i liggetid? ----
 # NA kan fx betyde en bolig, der lige er sat til salg (0 dage).
 table(boligsiden$liggetid, useNA = "ifany")
 
 
-# Opgave 2.1 - Beskrivende statistik
+# Opgave 2.1 - Beskrivende statistik 
+
 ## 2.1a Før rensning ----
 summary(boligsiden)   # alt er tekst
 
@@ -185,7 +193,7 @@ mean(abs(egen_kvmpris - boligsiden$kvmpris) < 100, na.rm = TRUE)  # andel der pa
 # (fx Væbnerhatten 156: 2.495.000 / 24.533 = 101,7 m2 = vægtet areal).
 
 
-# Opgave 2.2 - Korrelation 
+# Opgave 2.2 - Korrelation
 
 ## 2.2a Korrelation mellem størrelse og pris ----
 # use = "complete.obs": kun rækker, hvor begge variable har værdier.
@@ -253,9 +261,9 @@ cor(boligsiden[, c("kvmpris","størrelse","grund","værelser","alder","mdudg")],
 pn <- as.numeric(as.character(boligsiden$postnr))
 
 er_storby <- (pn >= 1000 & pn <= 2999) |   # København og omegn
-  (pn >= 8000 & pn <= 8270) |   # Aarhus
-  (pn >= 5000 & pn <= 5270) |   # Odense
-  (pn >= 9000 & pn <= 9220)     # Aalborg
+             (pn >= 8000 & pn <= 8270) |   # Aarhus
+             (pn >= 5000 & pn <= 5270) |   # Odense
+             (pn >= 9000 & pn <= 9220)     # Aalborg
 
 # NA bevares for de 173 boliger uden adresse.
 boligsiden$storby <- factor(ifelse(er_storby, "storby", "resten"),
@@ -301,6 +309,16 @@ ggplot(subset(boligsiden, !is.na(storby)),
        caption  = "Kilde: boligsiden.dk (scrapede data)") +
   tema_faelles
 
+## 2.3f Supplerende analyse: multipel regression (model 7) ----
+# De simple modeller ser kun på én x-variabel ad gangen. Her undersøger vi,
+# om sammenhængen med storby består, når vi samtidig tager højde for
+# boligens størrelse, grund, antal værelser og alder.
+# mdudg er udeladt, fordi den sandsynligvis selv afhænger af boligens værdi.
+model7 <- lm(kvmpris ~ storby + størrelse + grund + værelser + alder,
+             data = boligsiden)
+summary(model7)
+nobs(model7)    # samme 2.376 boliger som model 6
+
 
 # Opgave 2.4 - Korrelation og regression 
 
@@ -312,7 +330,7 @@ r_mdudg^2                    # korrelationen i anden
 summary(model5)$r.squared    # modellens R2 - samme tal
 
 
-# Opgave 3.1 - Funktion til terninger
+# Opgave 3.1 - Funktion til terninger 
 
 die <- 1:6
 
@@ -364,7 +382,7 @@ plot_fordeling <- function(f, titel, undertitel) {
   soejle21 <- f[f$sum == 21, ]
   soejle21$etiket <- paste0(format(round(soejle21$procent, 1),
                                    decimal.mark = ","), " %")
-  
+
   ggplot(f, aes(x = sum, y = procent, fill = sum == 21)) +
     geom_col() +
     geom_text(data = soejle21, aes(label = etiket),
@@ -389,7 +407,7 @@ plot_fordeling(fordeling10k,
                "Den forventede sum er 21 (markeret)")
 
 
-# Opgave 3.3 - Plot II 
+# Opgave 3.3 - Plot II
 
 ## 3.3a 1.000.000 kast ----
 resultater2 <- replicate(1000000, tern6())
@@ -420,6 +438,7 @@ matrix_data
 
 
 # Opgave 4.1 - Månedlige observationer 
+
 ## 4.1a Kolonnerne ----
 # each = 9: hvert bogstav ni gange (AAAAAAAAA BBBBBBBBB ...).
 # times = 4: hele talrækken fire gange (1-9, 1-9, ...).
@@ -469,8 +488,7 @@ data2
 dim(data2)       # 12 rækker: fire klasser gange tre perioder
 
 
-# Opgave 4.3 - Pivot 
-
+# Opgave 4.3 - Pivot
 # pivot_wider gør klasserne til hver sin kolonne - fra langt til bredt
 # format. Resultatet får kolonnerne Uge, A, B, C, D.
 data3 <- pivot_wider(data2,
