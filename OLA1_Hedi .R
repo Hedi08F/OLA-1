@@ -1,7 +1,6 @@
-
 # OLA 1 - Dataanalyse
 # Gruppe 9: Hedie, Jonathan
-
+#
 # Navigation i RStudio: hver overskrift, der slutter med ----, bliver
 # en sektion. Åbn oversigten med knappen "Outline" øverst til højre i
 # scriptet (eller Ctrl+Shift+O) og klik direkte på fx "Opgave 2.3".
@@ -50,8 +49,7 @@ til_tal <- function(x) {
 }
 
 
-# Opgave 1.1 - Find data
-
+# Opgave 1.1 - Find data 
 ## 1.1a Find de to huse ----
 subset(boligsiden, postnr == "8230" & vejnr == "106")   # Tousvej 106, Åbyhøj
 subset(boligsiden, postnr == "7100" & vejnr == "20")    # Egevej 20, Vejle
@@ -69,8 +67,10 @@ tjek <- data.frame(
 tjek$implicit_areal <- round(tjek$pris / tjek$kvmpris, 1)
 tjek
 # Hvis arealet for csv-rækken er langt fra Boligsidens, passer pris og
-# kvmpris ikke sammen. Det peger mere på en scraping-fejl i prisen end
-# på en prisændring - for så ville kvmpris også have ændret sig.
+# kvmpris ikke sammen. Forskellen kan skyldes en fejl i dataindsamlingen,
+# for ved en prisændring ville kvmpris også have ændret sig.
+# Uden prishistorik og scrapingtidspunkt kan årsagen dog ikke fastslås
+# med sikkerhed.
 
 
 # Opgave 1.2 - Vælg 
@@ -88,6 +88,9 @@ colSums(is.na(boligsiden))
 mangler_adresse <- is.na(boligsiden$vej) & is.na(boligsiden$vejnr) &
   is.na(boligsiden$postnr) & is.na(boligsiden$by)
 sum(mangler_adresse)
+
+# Hvor stor en del af datasættet ville forsvinde, hvis de blev fjernet?
+round(mean(mangler_adresse) * 100, 1)   # procent af alle rækker
 
 ## 1.3c Helt tomme rækker ----
 # ncol() i stedet for 12, så koden virker, selvom kolonnerne ændrer sig.
@@ -171,6 +174,15 @@ boligsiden[which.max(boligsiden$pris), ]        # pris = 51 mio. kr.
 # Hvor mange meget dyre boliger trækker gennemsnittet op?
 sum(boligsiden$pris > 20000000, na.rm = TRUE)
 
+## 2.1h Hvordan er kvmpris beregnet? ----
+# Hvis kvmpris = pris / størrelse, er de to matematisk afhængige.
+# Vi sammenligner vores egen beregning med kolonnen kvmpris.
+egen_kvmpris <- boligsiden$pris / boligsiden$størrelse
+summary(egen_kvmpris - boligsiden$kvmpris)   # 0 = præcis samme beregning
+mean(abs(egen_kvmpris - boligsiden$kvmpris) < 100, na.rm = TRUE)  # andel der passer
+# Hvis andelen er langt under 1, bruger Boligsiden et andet areal
+# (fx inkl. kælder), og kvmpris er ikke bare pris delt med størrelse.
+
 
 # Opgave 2.2 - Korrelation 
 
@@ -180,7 +192,8 @@ cor(boligsiden$størrelse, boligsiden$pris, use = "complete.obs")
 
 ## 2.2b Punktplot ----
 ggplot(boligsiden, aes(x = størrelse, y = pris / 1000000)) +
-  geom_point(alpha = 0.3, colour = "#12263F") +
+  # na.rm = TRUE: de 5 boliger uden størrelse/pris udelades uden advarsel.
+  geom_point(alpha = 0.3, colour = "#12263F", na.rm = TRUE) +
   labs(x = "Boligareal (m2)",
        y = "Pris (mio. kr.)",
        title    = "Størrelse og pris for boliger til salg",
@@ -190,6 +203,7 @@ ggplot(boligsiden, aes(x = størrelse, y = pris / 1000000)) +
 
 
 # Opgave 2.3 - Simple regressioner 
+
 ## 2.3a De fem modeller ----
 # y = kvmpris i alle modeller. Kun x-variablen skifter.
 # Model 4 bruger alder i stedet for byggeår: samme R2, lettere fortolkning.
@@ -219,6 +233,9 @@ oversigt <- data.frame(
 )
 oversigt$estimate <- round(oversigt$estimate, 3)
 oversigt$r2       <- round(oversigt$r2, 4)
+# Meget små p-værdier vises som "< 2e-16" i stedet for 0.
+oversigt$p_vaerdi <- format.pval(oversigt$p_vaerdi, digits = 3)
+rownames(oversigt) <- NULL   # fjerner dobbelte rækkenavne som "mdudg.mdudg"
 oversigt
 # Alle fem er signifikante, men kun mdudg forklarer meget af variationen.
 # I et stort datasæt bliver selv små sammenhænge signifikante.
@@ -229,7 +246,7 @@ cor(boligsiden[, c("kvmpris","størrelse","grund","værelser","alder","mdudg")],
 
 
 # Opgave 2.4 - Korrelation og regression 
-
+                      
 # I simpel lineær regression er R2 lig korrelationen i anden.
 r_mdudg <- cor(boligsiden$mdudg, boligsiden$kvmpris, use = "complete.obs")
 
@@ -239,7 +256,7 @@ summary(model5)$r.squared    # modellens R2 - samme tal
 
 
 # Opgave 3.1 - Funktion til terninger 
-
+                      
 die <- 1:6
 
 ## 3.1a Funktionen ----
@@ -264,7 +281,6 @@ sandsynlighed_5
 
 
 # Opgave 3.2 - Plot I 
-
 ## 3.2a Funktion: 6 terninger ----
 tern6 <- function() {
   dice6 <- sample(die, size = 6, replace = TRUE)
@@ -316,7 +332,6 @@ plot_fordeling(fordeling10k,
 
 
 # Opgave 3.3 - Plot II 
-
 ## 3.3a 1.000.000 kast ----
 resultater2 <- replicate(1000000, tern6())
 fordeling1m <- lav_fordeling(resultater2)
@@ -344,8 +359,7 @@ matrix_data <- cbind(2:6, tilfaeldig)
 matrix_data
 
 
-# Opgave 4.1 - Månedlige observationer
-## 4.1a Kolonnerne ----
+# Opgave 4.1 - Månedlige observationer 
 # each = 9: hvert bogstav ni gange (AAAAAAAAA BBBBBBBBB ...).
 # times = 4: hele talrækken fire gange (1-9, 1-9, ...).
 Klasse <- rep(c("A","B","C","D"), each = 9)
