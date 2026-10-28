@@ -6,7 +6,7 @@
 # scriptet (eller Ctrl+Shift+O) og klik direkte på fx "Opgave 2.3".
 
 
-# Opsætning 
+# Opsætning
 
 ## Pakker ----
 # Pakker samles i toppen, så scriptet kan køres fra en ren session.
@@ -49,7 +49,8 @@ til_tal <- function(x) {
 }
 
 
-# Opgave 1.1 - Find data 
+# Opgave 1.1 - Find data
+
 ## 1.1a Find de to huse ----
 subset(boligsiden, postnr == "8230" & vejnr == "106")   # Tousvej 106, Åbyhøj
 subset(boligsiden, postnr == "7100" & vejnr == "20")    # Egevej 20, Vejle
@@ -112,7 +113,6 @@ table(boligsiden$liggetid, useNA = "ifany")
 
 
 # Opgave 2.1 - Beskrivende statistik
-
 ## 2.1a Før rensning ----
 summary(boligsiden)   # alt er tekst
 
@@ -180,8 +180,9 @@ sum(boligsiden$pris > 20000000, na.rm = TRUE)
 egen_kvmpris <- boligsiden$pris / boligsiden$størrelse
 summary(egen_kvmpris - boligsiden$kvmpris)   # 0 = præcis samme beregning
 mean(abs(egen_kvmpris - boligsiden$kvmpris) < 100, na.rm = TRUE)  # andel der passer
-# Hvis andelen er langt under 1, bruger Boligsiden et andet areal
-# (fx inkl. kælder), og kvmpris er ikke bare pris delt med størrelse.
+# Hvis andelen er langt under 1, er kvmpris ikke bare pris delt med
+# størrelse. Sandsynligvis bruger Boligsiden det vægtede areal
+# (fx Væbnerhatten 156: 2.495.000 / 24.533 = 101,7 m2 = vægtet areal).
 
 
 # Opgave 2.2 - Korrelation 
@@ -244,9 +245,65 @@ oversigt
 cor(boligsiden[, c("kvmpris","størrelse","grund","værelser","alder","mdudg")],
     use = "complete.obs")
 
+## 2.3e Model 6: ligger boligen i en storby? ----
+# Feedbacken foreslog at gruppere postnumre geografisk i stedet for at
+# bruge postnr direkte. Vi laver en simpel version: postnumrene i de fire
+# største byer (København, Aarhus, Odense, Aalborg) mod resten af landet.
+# Inddelingen er grov - fx tæller 2xxx-forstæder med som København.
+pn <- as.numeric(as.character(boligsiden$postnr))
+
+er_storby <- (pn >= 1000 & pn <= 2999) |   # København og omegn
+  (pn >= 8000 & pn <= 8270) |   # Aarhus
+  (pn >= 5000 & pn <= 5270) |   # Odense
+  (pn >= 9000 & pn <= 9220)     # Aalborg
+
+# NA bevares for de 173 boliger uden adresse.
+boligsiden$storby <- factor(ifelse(er_storby, "storby", "resten"),
+                            levels = c("resten", "storby"))
+
+table(boligsiden$storby, useNA = "ifany")
+
+# Median kvmpris i de to grupper
+tapply(boligsiden$kvmpris, boligsiden$storby, median, na.rm = TRUE)
+
+# x er her en kategori (0/1). Estimate er derfor forskellen i
+# gennemsnitlig kvmpris mellem storby og resten af landet.
+model6 <- lm(kvmpris ~ storby, data = boligsiden)
+summary(model6)
+nobs(model6)   # færre end 2547, fordi boliger uden postnr udelades
+
+# Boksplot af kvmpris i de to grupper.
+# Medianen skrives over hver boks, så tallet kan aflæses direkte.
+medianer <- data.frame(
+  storby = factor(c("resten", "storby"), levels = c("resten", "storby")),
+  median = as.numeric(tapply(boligsiden$kvmpris, boligsiden$storby,
+                             median, na.rm = TRUE))
+)
+medianer$etiket <- paste0("Median: ",
+                          format(round(medianer$median),
+                                 big.mark = ".", decimal.mark = ","),
+                          " kr.")
+
+ggplot(subset(boligsiden, !is.na(storby)),
+       aes(x = storby, y = kvmpris / 1000, fill = storby)) +
+  geom_boxplot(na.rm = TRUE, outlier.alpha = 0.4) +
+  geom_label(data = medianer,
+             aes(x = storby, y = median / 1000, label = etiket),
+             fill = "white", vjust = -0.6, size = 3.5, fontface = "bold") +
+  # Lysere blå, så medianlinjen kan ses i boksen
+  scale_fill_manual(values = c("resten" = "#7A93B3", "storby" = "#C9963F")) +
+  scale_x_discrete(labels = c("resten" = "Resten af landet",
+                              "storby" = "De fire største byer")) +
+  labs(x = NULL,
+       y = "Kvadratmeterpris (1.000 kr.)",
+       title    = "Kvadratmeterpris i storby og resten af landet",
+       subtitle = "Medianen er ca. tre gange højere i de fire største byer",
+       caption  = "Kilde: boligsiden.dk (scrapede data)") +
+  tema_faelles
+
 
 # Opgave 2.4 - Korrelation og regression 
-                      
+
 # I simpel lineær regression er R2 lig korrelationen i anden.
 r_mdudg <- cor(boligsiden$mdudg, boligsiden$kvmpris, use = "complete.obs")
 
@@ -255,8 +312,8 @@ r_mdudg^2                    # korrelationen i anden
 summary(model5)$r.squared    # modellens R2 - samme tal
 
 
-# Opgave 3.1 - Funktion til terninger 
-                      
+# Opgave 3.1 - Funktion til terninger
+
 die <- 1:6
 
 ## 3.1a Funktionen ----
@@ -281,6 +338,7 @@ sandsynlighed_5
 
 
 # Opgave 3.2 - Plot I 
+
 ## 3.2a Funktion: 6 terninger ----
 tern6 <- function() {
   dice6 <- sample(die, size = 6, replace = TRUE)
@@ -306,7 +364,7 @@ plot_fordeling <- function(f, titel, undertitel) {
   soejle21 <- f[f$sum == 21, ]
   soejle21$etiket <- paste0(format(round(soejle21$procent, 1),
                                    decimal.mark = ","), " %")
-
+  
   ggplot(f, aes(x = sum, y = procent, fill = sum == 21)) +
     geom_col() +
     geom_text(data = soejle21, aes(label = etiket),
@@ -332,6 +390,7 @@ plot_fordeling(fordeling10k,
 
 
 # Opgave 3.3 - Plot II 
+
 ## 3.3a 1.000.000 kast ----
 resultater2 <- replicate(1000000, tern6())
 fordeling1m <- lav_fordeling(resultater2)
@@ -348,6 +407,7 @@ mean(resultater2 == 21)      # andel med præcis 21
 
 
 # Opgave 3.4 - Lav dine egne data 
+
 # Opgaven angiver netop tallene 1, 2, 3, 5, 6 - fire indgår ikke.
 tal <- c(1, 2, 3, 5, 6)
 
@@ -360,6 +420,7 @@ matrix_data
 
 
 # Opgave 4.1 - Månedlige observationer 
+## 4.1a Kolonnerne ----
 # each = 9: hvert bogstav ni gange (AAAAAAAAA BBBBBBBBB ...).
 # times = 4: hele talrækken fire gange (1-9, 1-9, ...).
 Klasse <- rep(c("A","B","C","D"), each = 9)
@@ -378,6 +439,7 @@ head(data, 20)
 
 
 # Opgave 4.2 - Kvartalsvise observationer 
+
 ## 4.2a Tom dataframe ----
 # rbind() skal have noget at tilføje rækker til.
 data2 <- data.frame(
@@ -408,6 +470,7 @@ dim(data2)       # 12 rækker: fire klasser gange tre perioder
 
 
 # Opgave 4.3 - Pivot 
+
 # pivot_wider gør klasserne til hver sin kolonne - fra langt til bredt
 # format. Resultatet får kolonnerne Uge, A, B, C, D.
 data3 <- pivot_wider(data2,
