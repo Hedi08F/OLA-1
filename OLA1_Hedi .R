@@ -1,13 +1,13 @@
 
 # OLA 1 - Dataanalyse
 # Gruppe 9: Hedie, Jonathan
-#
+
 # Navigation i RStudio: hver overskrift, der slutter med ----, bliver
 # en sektion. Åbn oversigten med knappen "Outline" øverst til højre i
 # scriptet (eller Ctrl+Shift+O) og klik direkte på fx "Opgave 2.3".
 
 
-# Opsætning ----------------------------------------------------------
+# Opsætning 
 
 ## Pakker ----
 # Pakker samles i toppen, så scriptet kan køres fra en ren session.
@@ -50,7 +50,7 @@ til_tal <- function(x) {
 }
 
 
-# Opgave 1.1 - Find data ---------------------------------------------
+# Opgave 1.1 - Find data
 
 ## 1.1a Find de to huse ----
 subset(boligsiden, postnr == "8230" & vejnr == "106")   # Tousvej 106, Åbyhøj
@@ -73,13 +73,13 @@ tjek
 # på en prisændring - for så ville kvmpris også have ændret sig.
 
 
-# Opgave 1.2 - Vælg ---------------------------------------------------
+# Opgave 1.2 - Vælg 
 
 subset(boligsiden, opført == "2023" & vejnr == "6"   & postnr == "8370")
 subset(boligsiden, opført == "1985" & vejnr == "156" & postnr == "5220")
 
 
-# Opgave 1.3 - Beskriv variabler -------------------------------------
+# Opgave 1.3 - Beskriv variabler 
 
 ## 1.3a Antal NA pr. variabel ----
 colSums(is.na(boligsiden))
@@ -108,7 +108,7 @@ summary(as.numeric(boligsiden$størrelse)[!mangler_adresse])
 table(boligsiden$liggetid, useNA = "ifany")
 
 
-# Opgave 2.1 - Beskrivende statistik ---------------------------------
+# Opgave 2.1 - Beskrivende statistik
 
 ## 2.1a Før rensning ----
 summary(boligsiden)   # alt er tekst
@@ -172,7 +172,7 @@ boligsiden[which.max(boligsiden$pris), ]        # pris = 51 mio. kr.
 sum(boligsiden$pris > 20000000, na.rm = TRUE)
 
 
-# Opgave 2.2 - Korrelation -------------------------------------------
+# Opgave 2.2 - Korrelation 
 
 ## 2.2a Korrelation mellem størrelse og pris ----
 # use = "complete.obs": kun rækker, hvor begge variable har værdier.
@@ -189,8 +189,7 @@ ggplot(boligsiden, aes(x = størrelse, y = pris / 1000000)) +
   tema_faelles
 
 
-# Opgave 2.3 - Simple regressioner -----------------------------------
-
+# Opgave 2.3 - Simple regressioner 
 ## 2.3a De fem modeller ----
 # y = kvmpris i alle modeller. Kun x-variablen skifter.
 # Model 4 bruger alder i stedet for byggeår: samme R2, lettere fortolkning.
@@ -229,7 +228,7 @@ cor(boligsiden[, c("kvmpris","størrelse","grund","værelser","alder","mdudg")],
     use = "complete.obs")
 
 
-# Opgave 2.4 - Korrelation og regression -----------------------------
+# Opgave 2.4 - Korrelation og regression 
 
 # I simpel lineær regression er R2 lig korrelationen i anden.
 r_mdudg <- cor(boligsiden$mdudg, boligsiden$kvmpris, use = "complete.obs")
@@ -239,7 +238,7 @@ r_mdudg^2                    # korrelationen i anden
 summary(model5)$r.squared    # modellens R2 - samme tal
 
 
-# Opgave 3.1 - Funktion til terninger --------------------------------
+# Opgave 3.1 - Funktion til terninger 
 
 die <- 1:6
 
@@ -264,7 +263,7 @@ sandsynlighed_5
 1/6                          # teoretisk sandsynlighed
 
 
-# Opgave 3.2 - Plot I -------------------------------------------------
+# Opgave 3.2 - Plot I 
 
 ## 3.2a Funktion: 6 terninger ----
 tern6 <- function() {
@@ -316,7 +315,7 @@ plot_fordeling(fordeling10k,
                "Den forventede sum er 21 (markeret)")
 
 
-# Opgave 3.3 - Plot II ------------------------------------------------
+# Opgave 3.3 - Plot II 
 
 ## 3.3a 1.000.000 kast ----
 resultater2 <- replicate(1000000, tern6())
@@ -333,8 +332,7 @@ mean(resultater2)            # gennemsnit - tæt på 21
 mean(resultater2 == 21)      # andel med præcis 21
 
 
-# Opgave 3.4 - Lav dine egne data ------------------------------------
-
+# Opgave 3.4 - Lav dine egne data 
 # Opgaven angiver netop tallene 1, 2, 3, 5, 6 - fire indgår ikke.
 tal <- c(1, 2, 3, 5, 6)
 
@@ -346,8 +344,7 @@ matrix_data <- cbind(2:6, tilfaeldig)
 matrix_data
 
 
-# Opgave 4.1 - Månedlige observationer -------------------------------
-
+# Opgave 4.1 - Månedlige observationer
 ## 4.1a Kolonnerne ----
 # each = 9: hvert bogstav ni gange (AAAAAAAAA BBBBBBBBB ...).
 # times = 4: hele talrækken fire gange (1-9, 1-9, ...).
@@ -366,8 +363,7 @@ dim(data)        # 36 rækker, 3 kolonner
 head(data, 20)
 
 
-# Opgave 4.2 - Kvartalsvise observationer ----------------------------
-
+# Opgave 4.2 - Kvartalsvise observationer 
 ## 4.2a Tom dataframe ----
 # rbind() skal have noget at tilføje rækker til.
 data2 <- data.frame(
@@ -397,8 +393,7 @@ data2
 dim(data2)       # 12 rækker: fire klasser gange tre perioder
 
 
-# Opgave 4.3 - Pivot -------------------------------------------------
-
+# Opgave 4.3 - Pivot 
 # pivot_wider gør klasserne til hver sin kolonne - fra langt til bredt
 # format. Resultatet får kolonnerne Uge, A, B, C, D.
 data3 <- pivot_wider(data2,
