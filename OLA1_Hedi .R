@@ -1,8 +1,7 @@
 # OLA 1 - Dataanalyse
-# Gruppe 9: Hedie, Jonathan
-#
-# Navigation i RStudio: hver overskrift, der slutter med ----, bliver
-# en sektion. Åbn oversigten med knappen "Outline" øverst til højre i
+
+# Navigation i RStudio: hver overskrift, der slutter med ----, bliver en sektion.
+# Åbn oversigten med knappen "Outline" øverst til højre i
 # scriptet (eller Ctrl+Shift+O) og klik direkte på fx "Opgave 2.3".
 
 
