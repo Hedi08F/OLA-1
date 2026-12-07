@@ -410,3 +410,23 @@ data3 <- pivot_wider(data2,
                      names_from  = Klasse,
                      values_from = Score)
 data3
+
+
+# Ekstra kontrol: ugyldige postnumre ----
+# Tre boliger har postnr 0 eller 1, mens kolonnen by indeholder tal,
+# der ligner postnumre. Værdierne ser ud til at stå i den forkerte kolonne.
+pn <- as.numeric(as.character(boligsiden$postnr))
+boligsiden[which(pn < 1000), c("vej", "vejnr", "postnr", "by")]
+
+# Afhænger resultatet af de tre boliger? Vi kører model 6 og 7 uden dem.
+# behold = alle rækker undtagen dem med postnr under 1000.
+# Det er kun en kontrol af postnr 0 og 1, ikke af alle postnumre.
+behold <- is.na(pn) | pn >= 1000
+
+model6_kontrol <- lm(kvmpris ~ storby, data = boligsiden[behold, ])
+model7_kontrol <- lm(kvmpris ~ storby + størrelse + grund + værelser + alder,
+                     data = boligsiden[behold, ])
+
+coef(model6_kontrol)["storbystorby"]   # ca. 25.202 mod 25.207 i model 6
+coef(model7_kontrol)["storbystorby"]   # ca. 24.889 mod 24.895 i model 7
+nobs(model6_kontrol)                   # 2.373 mod 2.376
