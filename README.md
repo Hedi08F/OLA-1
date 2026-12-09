@@ -1,18 +1,26 @@
-# OLA 1 - Dataanalyse
+# OLA 1 – Dataanalyse
+
+Kode og data til OLA 1. Rapporten afleveres som PDF.
 
 ## Filer
 
-- `OLA1_Hedi.R`: opgave 1, 2 og 4 (boligdata fra boligsiden.csv)
-- `OLA1_Figurer.R`: figur 3 og 6 i rapporten. Scriptet kører først `OLA1_Hedi.R` og gemmer figurerne som PNG-filer.
-- `OLA1_Terninger.R`: opgave 3 (simulation af terningekast)
-- `boligsiden.csv`: data
+| Fil | Indhold |
+|---|---|
+| `boligsiden.csv` | De udleverede boligdata (2.552 rækker, 12 variable) |
+| `OLA1_Hedi.R` | Opgave 1, 2 og 4: indlæsning, kontrol og rensning af data, beskrivende statistik, korrelation, regression (model 1–7) og dataframes |
+| `OLA1_Figurer.R` | Figur 2 og 3 i rapporten (boliger med og uden adresse samt prisfordelingen). Kører først `OLA1_Hedi.R` |
+| `OLA1_Terninger.R` | Opgave 3: simulation af terningekast |
 
-## Sådan kører du koden
+## Sådan køres koden
 
-1. Læg alle filer i samme mappe.
-2. Åbn et script i RStudio, og vælg Session → Set Working Directory → To Source File Location.
-3. Installer pakkerne, hvis de mangler:
+1. Læg alle filer i samme mappe, og sæt den som working directory i RStudio.
+2. Installer pakkerne, hvis de mangler:
 
-    install.packages(c("ggplot2", "tidyr"))
+```r
+install.packages(c("ggplot2", "tidyr"))
+```
 
-Brug Ctrl + Shift + O i RStudio for at se oversigten over opgaverne.
+3. Kør `OLA1_Hedi.R` fra start til slut. Kør derefter `OLA1_Figurer.R`, som gemmer de to figurer som PNG-filer i mappen.
+4. `OLA1_Terninger.R` kan køres for sig selv.
+
+Data indlæses med `colClasses = "character"`, så R ikke selv gætter datatyperne. Rensningen til tal sker derefter i koden.
