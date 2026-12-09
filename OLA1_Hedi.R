@@ -430,3 +430,13 @@ model7_kontrol <- lm(kvmpris ~ storby + størrelse + grund + værelser + alder,
 coef(model6_kontrol)["storbystorby"]   # ca. 25.202 mod 25.207 i model 6
 coef(model7_kontrol)["storbystorby"]   # ca. 24.889 mod 24.895 i model 7
 nobs(model6_kontrol)                   # 2.373 mod 2.376
+
+# Ekstra kontrol: er korrelationen drevet af de dyreste boliger? ----
+# Vi beregner korrelationen uden de 18 boliger over 20 mio. kr.
+# og med Spearman, der bruger rangorden og derfor er mindre følsom
+# over for ekstreme værdier.
+uden_dyre <- boligsiden$pris <= 20000000
+cor(boligsiden$størrelse[uden_dyre], boligsiden$pris[uden_dyre],
+    use = "complete.obs")                         # ca. 0,28
+cor(boligsiden$størrelse, boligsiden$pris,
+    use = "complete.obs", method = "spearman")    # ca. 0,32
